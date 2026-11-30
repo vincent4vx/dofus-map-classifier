@@ -63,7 +63,7 @@ final class SpriteStats
     /** @var array<string, array<string, NeighborCounts>> Neighbors of the cells using the sprite, indexed by layer value, then {@see Orientation::key()} */
     private array $neighbors = [];
 
-    /** @var array<string, array{map: int, cell: int, orientation: Orientation, cells: int, distance: float}> Best example of each layer (see {@see example()}), indexed by layer value */
+    /** @var array<string, array{map: int, cell: int, orientation: Orientation, cells: int|float, distance: float}> Best example of each layer (see {@see example()}), indexed by layer value */
     private array $examples = [];
 
     /** Sum, over the maps using the sprite as ground, of the ratio of the ground cells of the map using the sprite */
@@ -165,7 +165,7 @@ final class SpriteStats
         }
 
         if ($this->detailed && $mapId !== null) {
-            $this->addExample($usage, $mapId);
+            $this->addExample($usage, $mapId, $mapBareShare);
         }
 
         if ($this->detailed) {
@@ -326,6 +326,8 @@ final class SpriteStats
     /**
      * Use of the sprite to show as example, on the given layer: the map using the sprite on the most cells (so the sprite is shown
      * in its usual context, e.g. a wall with its other sections), and on this map, the cell the closest to the center (so the sprite is not cut)
+     * A background is shown on the map where it shows through the most cells (the largest share of active cells without ground), on its cell
+     * without ground the closest to the center: alone, a swamp surface cannot be told from a muddy ground
      * On equality, the first map is kept
      */
     public function example(Layer $layer): ?SpriteExample
@@ -352,10 +354,13 @@ final class SpriteStats
         return array_sum($this->cells);
     }
 
-    private function addExample(MapSpriteUsage $usage, int $mapId): void
+    /**
+     * @param float|null $mapBareShare Ratio of the active cells of the map without ground: how much a background shows on it
+     */
+    private function addExample(MapSpriteUsage $usage, int $mapId, ?float $mapBareShare): void
     {
         foreach ($usage->centralCells as $layer => [$cellId, $distance, $orientation]) {
-            $cells = $usage->cells[$layer] ?? 0;
+            $cells = $layer === Layer::Background->value ? ($mapBareShare ?? 0.0) : ($usage->cells[$layer] ?? 0);
             $best = $this->examples[$layer] ?? null;
 
             if ($best === null || $cells > $best['cells'] || ($cells === $best['cells'] && $distance < $best['distance'])) {

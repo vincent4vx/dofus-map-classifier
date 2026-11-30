@@ -102,6 +102,9 @@ final class SpriteTypePromptTest extends TestCase
             SpriteTypePrompt::exampleContext($profile(new Orientation(2, true))),
         );
         $this->assertStringEndsWith('rotated by 1 quarter turn, unlike on the first image: give the orientation of the first image.', SpriteTypePrompt::exampleContext($profile(new Orientation(1))));
+
+        $background = new SpriteProfile(SpriteSet::Grounds, 113, Layer::Background, 81, 81, 0, [], [], [], [], [], example: new SpriteExample(9108, 94));
+        $this->assertSame(SpriteTypePrompt::BACKGROUND_EXAMPLE_CONTEXT, SpriteTypePrompt::exampleContext($background), 'A background shows through the cells without ground');
     }
 
     public function testContextGroundShare(): void

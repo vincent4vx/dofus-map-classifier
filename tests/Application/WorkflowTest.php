@@ -193,7 +193,7 @@ final class WorkflowTest extends TestCase
                 $this->assertNotEmpty($profile['neighbors']);
                 $this->assertLessThanOrEqual($profile['occurrences'], array_sum(array_column($profile['neighbors'], 'cells')));
             } else {
-                $this->assertNull($profile['example']);
+                $this->assertSame(10000, $profile['example']['map'], 'Example on the only analyzed map, on a cell the background shows through');
                 $this->assertSame([], $profile['neighbors']);
             }
         }

@@ -9,6 +9,7 @@ use MapClassifier\Map\Exception\RenderException;
 use MapClassifier\Map\Model\Rectangle;
 use MapClassifier\Map\Repository\MapFileRepository;
 use MapClassifier\Map\Service\MapImageRenderer;
+use MapClassifier\Sprite\Model\Layer;
 use MapClassifier\Sprite\Model\SpriteProfile;
 use MapClassifier\Sprite\Repository\SpriteExampleRepository;
 use RuntimeException;
@@ -28,8 +29,8 @@ use function min;
 use const IMG_FLIP_HORIZONTAL;
 
 /**
- * Render the example map of the sprites: the map of {@see SpriteProfile::$example}, with a magenta frame around the sprite,
- * so the model can see the sprite in its context. When the sprite is flipped on the map, the map is mirrored, so the sprite is shown
+ * Render the example map of the sprites: the map of {@see SpriteProfile::$example}, with a magenta frame around the sprite (for a background,
+ * around a cell it shows through), so the model can see the sprite in its context. When the sprite is flipped on the map, the map is mirrored, so the sprite is shown
  * in the same direction as on its own image (else the model gives the orientation of the flipped sprite). Magenta is not used by the maps, so the frame cannot be mistaken for the map.
  */
 final readonly class SpriteExampleRenderer
@@ -51,7 +52,7 @@ final readonly class SpriteExampleRenderer
     /**
      * Render the examples of the sprites, map by map
      *
-     * @param iterable<SpriteProfile> $profiles Sprites without example (backgrounds) are ignored
+     * @param iterable<SpriteProfile> $profiles Sprites without example (a background never showing) are ignored
      * @param bool $force Render again the already rendered examples
      * @param callable(SpriteProfile): void|null $onSprite Called after each sprite with an example
      *
@@ -104,7 +105,17 @@ final readonly class SpriteExampleRenderer
                     $object = $cell !== null ? $profile->layer->object($cell) : null;
                     $name = $profile->set->spriteName($profile->id);
 
-                    if ($object === null || $object->number !== $profile->id) {
+                    if ($profile->layer === Layer::Background) {
+                        // A background is framed on a cell it shows through
+                        if ($map->background !== $profile->id || $cell === null || $cell->ground->number > 0) {
+                            $report['failed'][$name] = 'Background not shown on the cell ' . $cellId . ' of the map ' . $mapId;
+                        } elseif (($bounds = $this->renderer->cellBounds($map, $cellId)) === null) {
+                            $report['failed'][$name] = 'Cell ' . $cellId . ' not found on the map ' . $mapId;
+                        } else {
+                            $this->examples->save($profile, self::framed($image, $bounds));
+                            ++$report['rendered'];
+                        }
+                    } elseif ($object === null || $object->number !== $profile->id) {
                         $report['failed'][$name] = 'Sprite not found on the cell ' . $cellId . ' of the map ' . $mapId;
                     } elseif (($bounds = $this->renderer->spriteBounds($map, $cellId, $object)) === null) {
                         $report['failed'][$name] = 'Sprite not drawn on the map: empty or missing in the client';

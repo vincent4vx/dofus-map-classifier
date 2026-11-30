@@ -47,12 +47,21 @@ final readonly class MapSpriteExtractor
         $loaded = $this->maps->load($map);
 
         $sprites = new MapSprites();
+        $grid = CellGrid::of($loaded);
 
         if ($loaded->background > 0) {
-            $sprites->addCell(Layer::Background, $loaded->background);
+            // The background shows through the active cells without ground: the closest one to the center is its example of use
+            $bare = null;
+
+            foreach ($loaded->cells as $cellId => $cell) {
+                if ($cell->active && $cell->ground->number <= 0 && ($bare === null || $grid->distanceToCenter($cellId) < $bare[1])) {
+                    $bare = [$cellId, $grid->distanceToCenter($cellId)];
+                }
+            }
+
+            $sprites->addCell(Layer::Background, $loaded->background, cellId: $bare[0] ?? null, centerDistance: $bare[1] ?? 0.0);
         }
 
-        $grid = CellGrid::of($loaded);
         $path = PreferredPath::of($loaded, $grid);
         $sprites->hasPreferredPath = $path->exists();
         $sprites->cells = count($loaded->cells);

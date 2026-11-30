@@ -150,6 +150,25 @@ final class MapImageRenderer
     }
 
     /**
+     * Area of a cell on the image of the map, as {@see spriteBounds()}: where its ground tile, or the background through it, shows
+     *
+     * @return Rectangle|null Null if the cell does not exist
+     */
+    public function cellBounds(Map $map, int $cellId): ?Rectangle
+    {
+        $shape = $cellId >= 0 ? CellShape::fromCellId($map, $cellId) : null;
+
+        if ($shape === null) {
+            return null;
+        }
+
+        $scale = MapScale::for($map);
+        $position = $scale->applyToCoordinates($shape->x, $shape->y);
+
+        return new Rectangle($position->x, $position->y, (int) (MapRenderer::CELL_WIDTH * $scale->scale), (int) (MapRenderer::CELL_HEIGHT * $scale->scale));
+    }
+
+    /**
      * Area covered by a sprite drawn on a cell, in game pixels (the coordinates of the cells, before the scaling of the image)
      *
      * @param LayerObjectInterface $object Ground or object of the cell

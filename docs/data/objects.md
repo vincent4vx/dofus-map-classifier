@@ -98,7 +98,7 @@ All the decodable maps of the client are taken into account, even the ones that 
 | `cover_share` | float \| null | For a sprite used on `layer1` or `layer2`: average share of the cells of its maps lying under it (their centre inside the sprite, on any of its uses), from 0 to 1 with 4 decimals. A large patch of grass repeated over the map covers most of it (the yellow grass `o3745` of Incarnam), a small flower a cell or two. null for a ground or a background, which covers its own cell or the whole map |
 | `path` | object \| null | Position of the cells relative to the preferred path of the maps (see [Path](#path)). null if the sprite is never used on a map with a preferred path |
 | `shore` | object \| null | For a sprite used on `layer1` or `layer2`: position of its cells relative to the water of the maps (see [Shore](#shore)). null for a ground, a background, or an object never used on a map with water |
-| `example` | object \| null | Use shown to the model as an example (see [Example](#example)). null for a background |
+| `example` | object \| null | Use shown to the model as an example (see [Example](#example)). null for a background never showing through its maps |
 | `neighbors` | object[] | Frequent neighbors on the same layer, to find composed objects (see [Neighbors](#neighbors)) |
 | `interactive` | object \| null | Interactive object drawn by the sprite, from the game langs (see [Interactive objects](#interactive-objects)). null for non-interactive sprites |
 | `image` | object \| null | Sprite image (see [Images](#images)). null if the sprite is empty or missing from the client |
@@ -165,6 +165,7 @@ Frequencies have 4 decimals, sorted by frequency. A lily pad lies on open water 
 
 - **Map**: the map where the sprite is used the most, to see it in its usual context (e.g. a rampart with its other sections).
 - **Cell**: on this map, the cell closest to the center, preferring a use that is neither rotated nor flipped.
+- **Background**: the map where it shows through the most cells (the largest share of active cells without ground), and its cell without ground closest to the center, framed. Alone, a background is a texture: a swamp surface looks like a muddy ground (`g113`), its map tells it lies between banks.
 
 | Field | Type | Description |
 |---|---|---|

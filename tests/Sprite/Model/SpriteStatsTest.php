@@ -72,6 +72,30 @@ final class SpriteStatsTest extends TestCase
         $this->assertEquals(new SpriteExample(5, 2, new Orientation(0, true)), $flipped->example(Layer::Layer2), 'Only flipped uses: the closest to the center');
     }
 
+    public function testBackgroundExample(): void
+    {
+        $stats = new SpriteStats();
+        $map = static function (?int $cellId, float $distance = 0.0): MapSpriteUsage {
+            $usage = new MapSpriteUsage(SpriteSet::Grounds, 113);
+            $usage->addCell(Layer::Background, cellId: $cellId, centerDistance: $distance);
+
+            return $usage;
+        };
+
+        $stats->addMap($map(null), null, null, null, 1, mapBareShare: 0.0);
+        $this->assertNull($stats->example(Layer::Background), 'Hidden under the ground tiles: no example');
+
+        $stats->addMap($map(250, 40.0), null, null, null, 2, mapBareShare: 0.2);
+        $this->assertEquals(new SpriteExample(2, 250), $stats->example(Layer::Background), 'On the cell without ground the closest to the center');
+
+        $stats->addMap($map(94, 300.0), null, null, null, 3, mapBareShare: 0.6);
+        $this->assertEquals(new SpriteExample(3, 94), $stats->example(Layer::Background), 'The map where it shows through the most cells');
+
+        $stats->addMap($map(200, 10.0), null, null, null, 4, mapBareShare: 0.5);
+        $this->assertEquals(new SpriteExample(3, 94), $stats->example(Layer::Background));
+        $this->assertSame(4, $stats->occurrences(), 'Still one use per map');
+    }
+
     public function testGroundShare(): void
     {
         $stats = new SpriteStats();

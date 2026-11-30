@@ -34,11 +34,21 @@ final readonly class SpriteTypePrompt
     public const string EXAMPLE_CONTEXT = 'The second image is an example map using the sprite: the sprite is framed in magenta.';
 
     /**
+     * Added to the context when the example map of a background is sent: alone, a background is a texture, which may be a ground
+     * as well as a surface of water (a swamp surface looks like a muddy ground); on its map, the cells around it tell
+     */
+    public const string BACKGROUND_EXAMPLE_CONTEXT = 'The second image is an example map using the sprite as its background: the background shows through the cells without a ground tile, one of them framed in magenta. Use this map to tell what the background is, from what borders the cells it shows through (e.g. a ground going on under the tiles, or a surface of water between banks).';
+
+    /**
      * Context of the example map: the sprite may be drawn rotated on the map, unlike on the first image
      * A flipped sprite is not mentioned: the example map is mirrored to show it as on the first image (see {@see \MapClassifier\Sprite\Service\SpriteExampleRenderer})
      */
     public static function exampleContext(SpriteProfile $profile): string
     {
+        if ($profile->layer === Layer::Background) {
+            return self::BACKGROUND_EXAMPLE_CONTEXT;
+        }
+
         $rotation = $profile->example?->orientation->rotation ?? 0;
 
         return self::EXAMPLE_CONTEXT . ($rotation > 0
