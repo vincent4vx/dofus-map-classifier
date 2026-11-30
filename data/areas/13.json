@@ -161,7 +161,7 @@
                     "set": "grounds",
                     "id": 71,
                     "layer": "background",
-                    "name": "bright grass ground",
+                    "name": "grassy background",
                     "category": "ground",
                     "transition": false,
                     "maps": 20,
